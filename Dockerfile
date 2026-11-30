@@ -15,4 +15,4 @@ RUN chmod +x run.sh
 
 EXPOSE 8501
 
-CMD ["./run.sh"]
+CMD ["/bin/sh", "/app/run.sh"]
