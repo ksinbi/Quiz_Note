@@ -1,20 +1,31 @@
+
 #!/usr/bin/env bash
-# 로컬 개발: 백엔드(FastAPI :8000)와 프런트엔드(Streamlit :8501)를 함께 실행합니다.
-# DATABASE_URL이 없으면 SQLite(quiznote.db)를 사용합니다. PostgreSQL은 docker compose로 실행하세요.
 set -e
+
 cd "$(dirname "$0")"
 ROOT="$(pwd)"
-PY="$ROOT/.venv/bin/python"
 
-if [ ! -x "$PY" ]; then
-  echo "❌ .venv가 없습니다. 먼저 설치하세요:"
-  echo "   python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt"
-  exit 1
+# 로컬 개발환경에서는 .venv 사용
+# Docker 환경에서는 컨테이너의 Python 사용
+if [ -x "$ROOT/.venv/bin/python" ]; then
+    PY="$ROOT/.venv/bin/python"
+else
+    PY="python"
 fi
 
-"$PY" -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend &
-BACKEND_PID=$!
-trap 'kill $BACKEND_PID 2>/dev/null' EXIT
+# FastAPI 백엔드 실행
+"$PY" -m uvicorn backend.main:app \
+    --host 127.0.0.1 \
+    --port 8000 &
 
-cd frontend
-"$PY" -m streamlit run app.py --server.port 8501
+BACKEND_PID=$!
+
+# 종료 시 백엔드 프로세스도 종료
+trap 'kill "$BACKEND_PID" 2>/dev/null || true' EXIT
+
+# Streamlit 프런트엔드 실행
+cd "$ROOT/frontend"
+
+"$PY" -m streamlit run app.py \
+    --server.address 0.0.0.0 \
+    --server.port "${PORT:-8501}"
