@@ -49,7 +49,7 @@ class Settings:
     # Notion 로그인(OAuth, Public Integration)
     notion_client_id: str = os.getenv("NOTION_CLIENT_ID", "")
     notion_client_secret: str = os.getenv("NOTION_CLIENT_SECRET", "")
-    notion_redirect_uri: str = os.getenv("NOTION_REDIRECT_URI", "http://localhost:8000/notion/oauth/callback")
+    notion_redirect_uri: str = os.getenv("NOTION_REDIRECT_URI", "https://quiz-note.onrender.com/notion/oauth/callback")
     frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:8501")
     cors_origins: list[str] = [
         o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:8501").split(",") if o.strip()

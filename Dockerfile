@@ -16,7 +16,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN chmod +x run.sh
+RUN sed -i 's/\r$//' run.sh && chmod +x run.sh
 RUN rm -f /etc/nginx/sites-enabled/default
 
 EXPOSE 8501
