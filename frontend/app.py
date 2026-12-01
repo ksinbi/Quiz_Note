@@ -32,12 +32,17 @@ MENU = {"study": "새 문제 만들기", "history": "내 문제집", "notion": "
 def _go_view(view: str) -> None:
     s.view = view
     s.history_selected = None
+    # '새 문제 만들기'를 누르면 진행 중이던 단계(풀이 · 결과 등)에서 PDF 업로드 화면으로 이동
+    if view == "study" and state.flow()["step"] not in ("upload", "settings"):
+        state.reset_flow()
 
 
 with st.container(key="qn_header"):
     brand_col, nav_col, user_col = st.columns([1, 2, 1], vertical_alignment="center")
-    with brand_col:
+    with brand_col, st.container(key="qn_brand_link"):
         ui.html_block(ui.brand())
+        # 로고 위에 겹친 투명 버튼: 클릭하면 '새 문제 만들기'(PDF 업로드 화면)로 이동
+        st.button("Quiz Note 홈", key="nav_brand", on_click=_go_view, args=("study",))
     with nav_col, st.container(horizontal=True, key="qn_nav"):
         for view, label in MENU.items():
             st.button(label, key=f"nav_{view}", type="primary" if s.view == view else "tertiary", on_click=_go_view, args=(view,))

@@ -59,6 +59,10 @@ header[data-testid="stHeader"] { background: transparent; height: 0; }
 .qn-brand.light { color: #fff; } .qn-brand.light b { color: #c7d2fe; }
 .qn-brand.light .qn-logo { background: #fff; color: var(--qn-primary); box-shadow: none; }
 
+/* 로고 클릭 → PDF 업로드 화면 (로고 위에 투명 버튼을 겹침) */
+.st-key-qn_brand_link { position: relative; gap: 0; width: fit-content; cursor: pointer; }
+.st-key-qn_brand_link .st-key-nav_brand { position: absolute; inset: 0; z-index: 1; margin: 0; }
+.st-key-qn_brand_link .st-key-nav_brand button { width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
 .st-key-qn_nav { justify-content: center; gap: .35rem; }
 .st-key-qn_nav button { min-height: 38px; padding: 0 1rem; font-weight: 600 !important; border-radius: 10px !important; }
 .st-key-qn_nav button[kind="tertiary"] { color: #374151; }
@@ -68,6 +72,11 @@ header[data-testid="stHeader"] { background: transparent; height: 0; }
 .st-key-qn_profile [data-testid="stPopoverButton"]:hover { background: var(--qn-primary); color: #fff; }
 .st-key-qn_profile [data-testid="stPopoverButton"] [data-testid="stIconMaterial"] { color: #fff; font-size: 1.3rem; }
 .st-key-qn_profile [data-testid="stPopoverButton"] div[aria-hidden="true"] { display: none; }
+/* 프로필 원형 안 아이콘 정중앙 정렬: 빈 라벨 영역 · 여백 제거 */
+.st-key-qn_profile [data-testid="stPopoverButton"] { display: flex; align-items: center; justify-content: center; min-width: 40px; max-width: 40px; }
+.st-key-qn_profile [data-testid="stPopoverButton"] > div { display: flex; align-items: center; justify-content: center; gap: 0; margin: 0; width: 100%; height: 100%; }
+.st-key-qn_profile [data-testid="stPopoverButton"] [data-testid="stMarkdownContainer"] { display: none; }
+.st-key-qn_profile [data-testid="stPopoverButton"] [data-testid="stIconMaterial"] { margin: 0 !important; line-height: 1; display: flex; align-items: center; justify-content: center; }
 .qn-who b { display: block; color: var(--qn-text); } .qn-who small { color: var(--qn-muted); }
 
 /* ---------- 푸터 ---------- */
