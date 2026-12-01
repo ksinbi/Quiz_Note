@@ -108,6 +108,9 @@ def login_success(res: dict) -> None:
     ss().auth_expired = False
     _queue_cookie(res["access_token"])
     load_flow()
+    # 로그인(신규 가입 포함) 직후에는 항상 PDF 업로드 화면에서 시작 (문제 설정은 유지)
+    ss().view = "study"
+    reset_flow()
 
 
 def logout() -> None:
