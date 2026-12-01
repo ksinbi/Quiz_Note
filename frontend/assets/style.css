@@ -171,6 +171,10 @@ div[data-testid="stExpander"] details { border-radius: 14px; background: #fff; b
 [class*="st-key-qn_opt_"] > [data-testid="stElementContainer"]:first-child { flex: 1 1 0; min-width: 0; }
 [class*="st-key-qn_opt_"] > [data-testid="stElementContainer"]:last-child { flex: 0 0 auto; width: auto !important; }
 [class*="st-key-qn_opt_"] [data-testid="stCheckbox"] { display: flex; justify-content: flex-end; }
+/* 칸 안의 아이콘 · 글 · 토글이 한 줄 기준선(세로 가운데)에 나란히 오도록 기본 여백 제거 */
+[class*="st-key-qn_opt_"] > [data-testid="stElementContainer"] { align-self: center; display: flex; align-items: center; margin: 0 !important; }
+[class*="st-key-qn_opt_"] [data-testid="stMarkdown"], [class*="st-key-qn_opt_"] [data-testid="stMarkdownContainer"] { margin: 0 !important; width: 100%; }
+[class*="st-key-qn_opt_"] [data-testid="stCheckbox"], [class*="st-key-qn_opt_"] [data-testid="stCheckbox"] label { margin: 0 !important; padding: 0; min-height: 0; align-items: center; }
 .st-key-qn_generate button { min-height: 56px; font-size: 1.05rem; border-radius: 12px !important; }
 
 /* ---------- 문제 생성 진행 ---------- */
