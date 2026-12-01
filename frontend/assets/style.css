@@ -63,7 +63,14 @@ header[data-testid="stHeader"] { background: transparent; height: 0; }
 .st-key-qn_brand_link { position: relative; gap: 0; width: fit-content; cursor: pointer; }
 .st-key-qn_brand_link .st-key-nav_brand { position: absolute; inset: 0; z-index: 1; margin: 0; }
 .st-key-qn_brand_link .st-key-nav_brand button { width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
-.st-key-qn_nav { justify-content: center; gap: .35rem; }
+/* 헤더 3칸(로고 · 메뉴 · 계정): 같은 높이로 세로 중앙, 메뉴는 화면 가로 중앙 */
+.st-key-qn_header [data-testid="stHorizontalBlock"] { align-items: center; gap: 1rem; }
+.st-key-qn_header [data-testid="stColumn"] { min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
+.st-key-qn_header [data-testid="stColumn"] > div { width: 100%; }
+.st-key-qn_brand_link, .st-key-qn_brand_link [data-testid="stElementContainer"],
+.st-key-qn_brand_link [data-testid="stMarkdownContainer"], .st-key-qn_brand_link .qn-brand { margin: 0; }
+.st-key-qn_brand_link .qn-brand { height: 44px; white-space: nowrap; }
+.st-key-qn_nav { justify-content: center; align-items: center; gap: .5rem; width: 100%; }
 .st-key-qn_nav button { min-height: 38px; padding: 0 1rem; font-weight: 600 !important; border-radius: 10px !important; }
 .st-key-qn_nav button[kind="tertiary"] { color: #374151; }
 .st-key-qn_nav button[kind="tertiary"]:hover { background: var(--qn-tile); color: var(--qn-primary); }
@@ -151,14 +158,18 @@ div[data-testid="stExpander"] details { border-radius: 14px; background: #fff; b
 .st-key-set_diff button[aria-checked="true"] { background: #fff !important; box-shadow: 0 1px 3px rgba(17, 24, 39, .08); }
 .st-key-set_diff button[aria-checked="true"] p { color: var(--qn-primary); font-weight: 700; }
 .qn-opt-title { font-size: 1rem; font-weight: 700; color: var(--qn-text); margin: 1.2rem 0 .2rem; }
-[class*="st-key-qn_opt_"] { background: var(--qn-tile); border-radius: 14px; padding: .85rem 1rem; align-items: center; overflow: visible !important; }
+[class*="st-key-qn_opt_"] { background: var(--qn-tile); border-radius: 14px; padding: .9rem 1rem; gap: 1rem; min-height: 76px;
+  align-items: center; overflow: visible !important; margin-bottom: .1rem; }
 [class*="st-key-qn_opt_"] [data-testid="stMarkdownContainer"] p:last-child, [class*="st-key-qn_opt_"] .qn-opt { margin-bottom: 0; }
 .st-key-set_n_custom, .st-key-set_e_custom { margin-top: -.2rem; }
-.qn-opt { display: flex; gap: .75rem; align-items: center; }
-.qn-opt .qn-ic { color: var(--qn-primary); }
-.qn-opt b { display: block; font-weight: 600; color: var(--qn-text); font-size: .95rem; }
-.qn-opt small { color: var(--qn-sub); font-size: .82rem; }
+/* 부가 옵션: 아이콘 고정 칸 + 제목/설명 2줄, 한글은 단어 단위로 자연스럽게 줄바꿈 */
+.qn-opt { display: flex; gap: .85rem; align-items: center; min-width: 0; }
+.qn-opt .qn-ic { color: var(--qn-primary); width: 36px; height: 36px; border-radius: 10px; background: #fff; }
+.qn-opt > div { flex: 1 1 auto; min-width: 0; }
+.qn-opt b { display: block; font-weight: 600; color: var(--qn-text); font-size: .95rem; line-height: 1.4; margin-bottom: .15rem; }
+.qn-opt small { display: block; color: var(--qn-sub); font-size: .82rem; line-height: 1.5; word-break: keep-all; overflow-wrap: break-word; }
 [class*="st-key-qn_opt_"] > [data-testid="stElementContainer"]:first-child { flex: 1 1 0; min-width: 0; }
+[class*="st-key-qn_opt_"] > [data-testid="stElementContainer"]:last-child { flex: 0 0 auto; width: auto !important; }
 [class*="st-key-qn_opt_"] [data-testid="stCheckbox"] { display: flex; justify-content: flex-end; }
 .st-key-qn_generate button { min-height: 56px; font-size: 1.05rem; border-radius: 12px !important; }
 
