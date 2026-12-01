@@ -5,8 +5,11 @@ set -eu
 
 cd /app
 
-PORT="${PORT:-8501}"
+PORT="${PORT:-10000}"
 STREAMLIT_PORT=8502
+
+echo "=== Starting Quiz Note ==="
+echo "Render PORT: $PORT"
 
 # 1. FastAPI 실행
 python -m uvicorn backend.main:app \
@@ -31,10 +34,9 @@ map \$http_upgrade \$connection_upgrade {
 }
 
 server {
-    listen ${PORT};
+    listen 0.0.0.0:${PORT};
     server_name _;
 
-    # Notion Callback → FastAPI
     location = /notion/oauth/callback {
         proxy_pass http://127.0.0.1:8000/notion/oauth/callback;
         proxy_set_header Host \$host;
@@ -43,7 +45,6 @@ server {
         proxy_set_header X-Forwarded-Proto \$scheme;
     }
 
-    # 나머지 요청 → Streamlit
     location / {
         proxy_pass http://127.0.0.1:${STREAMLIT_PORT};
         proxy_http_version 1.1;
@@ -51,20 +52,27 @@ server {
         proxy_set_header Upgrade \$http_upgrade;
         proxy_set_header Connection \$connection_upgrade;
         proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
 
         proxy_read_timeout 86400;
+        proxy_buffering off;
     }
 }
 EOF
 
-# 4. Nginx 실행
+# 4. Nginx 설정 검사
+echo "=== Checking Nginx configuration ==="
+nginx -t
+
+# 5. Nginx 실행
+echo "=== Starting Nginx on port $PORT ==="
 nginx -g 'daemon off;' &
 
 NGINX_PID=$!
 
-# 5. 종료 처리
+# 6. 종료 처리
 cleanup() {
     kill "$NGINX_PID" "$STREAMLIT_PID" "$BACKEND_PID" 2>/dev/null || true
 }
