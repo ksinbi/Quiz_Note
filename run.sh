@@ -37,6 +37,10 @@ server {
     listen 0.0.0.0:${PORT};
     server_name _;
 
+    # 업로드 용량 제한 없음 (Nginx 기본값은 1MB)
+    client_max_body_size 0;
+    proxy_request_buffering off;
+
     location = /notion/oauth/callback {
         proxy_pass http://127.0.0.1:8000/notion/oauth/callback;
         proxy_set_header Host \$host;
