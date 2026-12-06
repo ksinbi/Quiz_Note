@@ -55,7 +55,7 @@ def upload_pdf(file: UploadFile = File(...), user: User = Depends(get_current_us
     data = file.file.read()
     if not data:
         raise HTTPException(400, "빈 파일입니다.")
-    if len(data) > settings.max_upload_mb * 1024 * 1024:
+    if settings.max_upload_mb > 0 and len(data) > settings.max_upload_mb * 1024 * 1024:
         raise HTTPException(413, f"파일이 너무 큽니다. (최대 {settings.max_upload_mb}MB)")
     try:
         pages, num_pages = extract_pages(data, filename)

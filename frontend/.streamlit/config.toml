@@ -14,7 +14,8 @@ paddingTop = "0rem"
 paddingBottom = "0rem"
 
 [server]
-maxUploadSize = 30
+# Streamlit은 무제한 설정이 없어 사실상 제한이 없도록 큰 값(MB)을 지정
+maxUploadSize = 100000
 
 [client]
 toolbarMode = "minimal"

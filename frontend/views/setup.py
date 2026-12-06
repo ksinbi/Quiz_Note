@@ -12,7 +12,6 @@ import api_client as api
 import state
 from components import ui
 
-MAX_MB = 30
 MAX_QUESTIONS = 20
 COUNT_OPTIONS = [5, 10, 15, 20]
 ESSAY_OPTIONS = [0, 1, 2, 3]
@@ -86,9 +85,6 @@ def _handle_file(file) -> None:
     data = file.getvalue()
     s.uploaded_file_id = file.file_id
     s.upload_error = None
-    if len(data) > MAX_MB * 1024 * 1024:
-        s.upload_error = f"파일이 너무 커요. 최대 {MAX_MB}MB까지 업로드할 수 있어요."
-        return
     with st.spinner("텍스트를 추출하고 문서를 분석하는 중..."):
         try:
             info = api.upload_pdf(file.name, data)
@@ -130,7 +126,7 @@ def _pdf_panel() -> None:
                 "PDF 파일을 끌어다 놓거나 클릭해서 선택하세요",
                 type=["pdf"],
                 key=f"uploader_{s.uploader_nonce}",
-                help=f"최대 {MAX_MB}MB · 텍스트가 포함된 PDF",
+                help="텍스트가 포함된 PDF",
             )
         _handle_file(file)
         if s.upload_error:
@@ -183,7 +179,6 @@ def _pdf_panel() -> None:
             "여기에 새 PDF 파일을 드래그하여 교체할 수 있습니다.",
             type=["pdf"],
             key=f"uploader_{s.uploader_nonce}",
-            help=f"최대 {MAX_MB}MB",
         )
     _handle_file(file)
     if s.upload_error:

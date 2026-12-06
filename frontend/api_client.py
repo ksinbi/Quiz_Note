@@ -73,7 +73,7 @@ def put_flow(state: dict) -> None:
 # ---------- 학습 세션 ----------
 def upload_pdf(filename: str, data: bytes) -> dict:
     # 첫 업로드 시 임베딩 모델 로딩으로 오래 걸릴 수 있음
-    return _request("POST", "/sessions", files={"file": (filename, data, "application/pdf")}, timeout=300)
+    return _request("POST", "/sessions", files={"file": (filename, data, "application/pdf")}, timeout=1800)
 
 
 def get_session(session_id: str) -> dict:

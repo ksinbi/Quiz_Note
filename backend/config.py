@@ -30,7 +30,8 @@ class Settings:
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "jhgan/ko-sroberta-multitask")
     # macOS 일부 버전에서 MPS(애플 GPU) 사용 시 PyTorch가 강제 종료되므로 기본은 CPU
     embedding_device: str = os.getenv("EMBEDDING_DEVICE", "cpu")
-    max_upload_mb: int = int(os.getenv("MAX_UPLOAD_MB", "30"))
+    # 0 이하이면 업로드 용량 제한 없음
+    max_upload_mb: int = int(os.getenv("MAX_UPLOAD_MB", "0"))
 
     # 인터넷 검색 (TAVILY_API_KEY가 없으면 DuckDuckGo로 대체)
     tavily_api_key: str = os.getenv("TAVILY_API_KEY", "")
