@@ -1,12 +1,22 @@
 """LangChain ChatOpenAI 래퍼와 JSON 응답 파싱 유틸."""
 import json
+import logging
 import re
+import time
 from functools import lru_cache
+
+import openai
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
 from backend.config import settings
+
+logger = logging.getLogger(__name__)
+
+# 분당 요청/토큰 한도(429)에 걸리면 한도가 풀릴 때까지 기다렸다가 다시 시도합니다.
+_RATE_LIMIT_MAX_WAIT = 180  # 초: 이 시간 안에 계속 실패하면 포기
+_RATE_LIMIT_MAX_SLEEP = 60  # 초: 한 번에 기다리는 최대 시간
 
 
 class LLMOutputError(Exception):
@@ -59,8 +69,38 @@ def _check_finish(response) -> None:
         raise LLMOutputError("모델이 요청 처리를 거절했습니다.")
 
 
+def _retry_after_seconds(exc: openai.RateLimitError, fallback: float) -> float:
+    """OpenAI가 알려준 대기 시간(retry-after 헤더)을 우선 사용합니다."""
+    headers = getattr(getattr(exc, "response", None), "headers", None) or {}
+    for key, scale in (("retry-after-ms", 0.001), ("retry-after", 1.0)):
+        try:
+            if headers.get(key):
+                return float(headers[key]) * scale + 1
+        except (TypeError, ValueError):
+            pass
+    return fallback
+
+
+def _invoke_with_rate_limit_retry(llm, messages):
+    """분당 한도 초과(429)면 기다렸다 재시도. 크레딧 부족(insufficient_quota)은 기다려도 안 되므로 바로 실패."""
+    waited, delay = 0.0, 5.0
+    while True:
+        try:
+            return llm.invoke(messages)
+        except openai.RateLimitError as e:
+            if "insufficient_quota" in str(e):
+                raise
+            sleep = min(_retry_after_seconds(e, delay), _RATE_LIMIT_MAX_SLEEP)
+            if waited + sleep > _RATE_LIMIT_MAX_WAIT:
+                raise
+            logger.warning("OpenAI 요청 한도 초과 — %.0f초 후 다시 시도합니다. (%s)", sleep, e)
+            time.sleep(sleep)
+            waited += sleep
+            delay = min(delay * 2, _RATE_LIMIT_MAX_SLEEP)
+
+
 def invoke_text(system: str, user: str, max_tokens: int | None = None) -> str:
-    response = get_llm(max_tokens).invoke([SystemMessage(content=system), HumanMessage(content=user)])
+    response = _invoke_with_rate_limit_retry(get_llm(max_tokens), [SystemMessage(content=system), HumanMessage(content=user)])
     _check_finish(response)
     return message_text(response)
 
@@ -68,7 +108,7 @@ def invoke_text(system: str, user: str, max_tokens: int | None = None) -> str:
 def invoke_json(system: str, user: str, max_tokens: int | None = None) -> dict:
     # OpenAI JSON 모드: 항상 유효한 JSON 객체만 출력하도록 강제 (프롬프트에 'JSON' 단어 포함 필요)
     llm = get_llm(max_tokens).bind(response_format={"type": "json_object"})
-    response = llm.invoke([SystemMessage(content=system), HumanMessage(content=user)])
+    response = _invoke_with_rate_limit_retry(llm, [SystemMessage(content=system), HumanMessage(content=user)])
     _check_finish(response)
     if response.response_metadata.get("finish_reason") == "length":
         raise LLMOutputError("응답이 너무 길어 잘렸습니다. LLM_MAX_TOKENS를 늘려주세요.")
